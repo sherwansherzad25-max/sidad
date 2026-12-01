@@ -25,6 +25,7 @@ function jsArg(s) {
 
 // --- سنووری ئاگادارکردنەوەی کەمی مەخزەن ---
 const LOW_STOCK_LIMIT = 10;
+function itemLowLimit(item) { return item && item.minQty > 0 ? item.minQty : LOW_STOCK_LIMIT; }
 
 // --- ڕۆژی کار: لە کاتی دەستپێکی یەکەم کاشێرەوە دەست پێدەکات، و کاتێک دوایین شیفت دادەخرێت تەواو دەبێت ---
 function getDayState() { try { return JSON.parse(localStorage.getItem('khalkhalanDay')) || null; } catch (e) { return null; } }
@@ -216,7 +217,7 @@ function goHome() {
 }
 
 function switchTab(tabId) {
-    const adminTabs = ['tab-inventory', 'tab-offers', 'tab-stats', 'tab-expenses', 'tab-debts', 'tab-backup'];
+    const adminTabs = ['tab-inventory', 'tab-offers', 'tab-stats', 'tab-expenses', 'tab-debts', 'tab-backup', 'tab-stock', 'tab-expiry', 'tab-item-report', 'tab-insights', 'tab-purchase', 'tab-stocktake', 'tab-prices', 'tab-customers', 'tab-activity'];
     if (adminTabs.includes(tabId) && !systemUnlocked) {
         pendingTab = tabId;
         document.getElementById('pinModal').style.display = 'flex';
@@ -239,6 +240,9 @@ function switchTab(tabId) {
     document.getElementById(tabId).classList.add('active');
     
     if(tabId === 'tab-stats') calculateGeneralStats();
+    if(tabId === 'tab-stock') renderStockOverview();
+    if(tabId === 'tab-insights') { calculateDeadStock(); calculatePeakHours(); }
+    if(tabId === 'tab-expiry' && typeof renderExpiry === 'function') renderExpiry();
     if(tabId === 'tab-expenses') renderExpensesTable();
     if(tabId === 'tab-inventory') renderInventoryTable();
     if(tabId === 'tab-offers') renderOffersTable();
@@ -451,7 +455,7 @@ function saveInventory(data) { localStorage.setItem('khalkhalanInventory', JSON.
 
 function checkLowStock() {
     const inv = getInventory(); let count = 0;
-    Object.values(inv).forEach(item => { if(item.qty !== undefined && item.qty <= LOW_STOCK_LIMIT) count++; });
+    Object.values(inv).forEach(item => { if(item.qty !== undefined && item.qty <= itemLowLimit(item)) count++; });
     const badge = document.getElementById('lowStockBadge');
     if(badge) { badge.innerText = count; badge.style.display = count > 0 ? 'inline-block' : 'none'; }
 }
@@ -460,7 +464,7 @@ function openLowStockModal() {
     const inv = getInventory(); const tbody = document.getElementById('lowStockTableBody'); tbody.innerHTML = ''; let hasItems = false;
     Object.keys(inv).forEach(code => {
         const item = inv[code];
-        if(item.qty !== undefined && item.qty <= LOW_STOCK_LIMIT) {
+        if(item.qty !== undefined && item.qty <= itemLowLimit(item)) {
             hasItems = true; tbody.innerHTML += `<tr><td style="font-weight:bold; color:var(--primary);">${escHtml(item.name)}</td><td style="color:var(--danger); font-weight:bold; font-size:16px;">${item.qty}</td></tr>`;
         }
     });
@@ -633,8 +637,10 @@ function saveInventoryItem() {
     const finalCode = code || "كۆد_" + Date.now().toString().slice(-6); 
     let inv = getInventory(); 
     let newQty = qty;
-    
+
     if (inv[finalCode] && inv[finalCode].qty !== undefined && qty !== undefined) newQty = inv[finalCode].qty + qty;
+    // چاککراو: ئەگەر خانەی عەدەد بەتاڵ بوو، عەدەدی کۆن نەسڕێتەوە (پێشتر گۆڕینی نرخ عەدەدەکەی دەسڕییەوە)
+    else if (inv[finalCode] && qty === undefined) newQty = inv[finalCode].qty;
     
     let currentDisc = inv[finalCode] ? (inv[finalCode].discount || 0) : 0;
     let packCode = inv[finalCode] ? (inv[finalCode].packCode || '') : '';
@@ -670,7 +676,7 @@ function renderInventoryTable() {
         const item = inv[code];
         if(code.toLowerCase().includes(search) || item.name.toLowerCase().includes(search)) {
             let qtyText = item.qty !== undefined ? item.qty : '-'; 
-            let rowStyle = (item.qty !== undefined && item.qty <= LOW_STOCK_LIMIT) ? 'background-color: rgba(231,76,60,0.1);' : '';
+            let rowStyle = (item.qty !== undefined && item.qty <= itemLowLimit(item)) ? 'background-color: rgba(231,76,60,0.1);' : '';
             let discText = item.discount > 0 ? `<br><small style="color:white; background:var(--warning); padding:2px 6px; border-radius:4px; font-weight:bold; font-size:10px;">${item.discount}% داشکاندن</small>` : '';
             
             const tr = document.createElement('tr'); if(rowStyle) tr.style.cssText = rowStyle;
@@ -1137,10 +1143,10 @@ function renderStockOverview() {
         total++;
         const qty = it.qty;
         if (qty !== undefined && qty <= 0) zero++;
-        if (qty !== undefined && qty <= LOW_STOCK_LIMIT) low++;
+        if (qty !== undefined && qty <= itemLowLimit(it)) low++;
         if (q && !((it.name || '').toLowerCase().includes(q) || code.toLowerCase().includes(q) || (it.packCode || '').toLowerCase().includes(q))) return;
         if (maxQty !== null && !isNaN(maxQty) && !(qty !== undefined && qty <= maxQty)) return;
-        rows.push({ code: code, name: it.name || '', qty: qty });
+        rows.push({ code: code, name: it.name || '', qty: qty, limit: itemLowLimit(it) });
     });
 
     // کەمترین بڕ لە سەرەوە، ئەوانەی بڕیان نەزانراوە لە کۆتایی
@@ -1151,15 +1157,15 @@ function renderStockOverview() {
     });
 
     const sum = document.getElementById('stockSummary');
-    if (sum) sum.innerHTML = `📦 کۆی کاڵاکان: <b>${total}</b> &nbsp;|&nbsp; 🔴 کەم (${LOW_STOCK_LIMIT} یان کەمتر): <b style="color:var(--danger);">${low}</b> &nbsp;|&nbsp; ❌ تەواوبوو: <b style="color:var(--danger);">${zero}</b>`;
+    if (sum) sum.innerHTML = `📦 کۆی کاڵاکان: <b>${total}</b> &nbsp;|&nbsp; 🔴 کەم (گەیشتوونەتە سنوور): <b style="color:var(--danger);">${low}</b> &nbsp;|&nbsp; ❌ تەواوبوو: <b style="color:var(--danger);">${zero}</b>`;
 
     tbody.innerHTML = '';
     rows.forEach(r => {
         let status, color, bg = '';
         if (r.qty === undefined) { status = '— بڕ نەدانراوە'; color = '#999'; }
         else if (r.qty <= 0) { status = '❌ تەواو بووە'; color = 'var(--danger)'; bg = 'background-color: rgba(231,76,60,0.12);'; }
-        else if (r.qty <= LOW_STOCK_LIMIT) { status = '🔴 کەمە'; color = 'var(--danger)'; bg = 'background-color: rgba(231,76,60,0.08);'; }
-        else if (r.qty <= 20) { status = '🟡 نزیکە'; color = 'var(--warning)'; }
+        else if (r.qty <= r.limit) { status = '🔴 کەمە'; color = 'var(--danger)'; bg = 'background-color: rgba(231,76,60,0.08);'; }
+        else if (r.qty <= r.limit * 2) { status = '🟡 نزیکە'; color = 'var(--warning)'; }
         else { status = '🟢 باشە'; color = 'var(--success)'; }
         const tr = document.createElement('tr');
         if (bg) tr.style.cssText = bg;
@@ -1480,7 +1486,7 @@ function calculateItemStats() {
     let fNetQty = fSoldQty - fRetQty;
     
     const invItem = Object.values(getInventory()).find(i => (i.name || '').trim().toLowerCase() === query);
-    const stockHtml = invItem ? `<div style="background:rgba(20,184,166,0.08); border:1px solid var(--accent); padding:8px; border-radius:8px; margin-bottom:12px; text-align:center; font-weight:bold;">📦 مەوجوود لە مەخزەن: <span style="font-size:18px; color:${(invItem.qty !== undefined && invItem.qty <= LOW_STOCK_LIMIT) ? 'var(--danger)' : 'var(--success)'};">${invItem.qty !== undefined ? invItem.qty : '-'}</span> دانە</div>` : '';
+    const stockHtml = invItem ? `<div style="background:rgba(20,184,166,0.08); border:1px solid var(--accent); padding:8px; border-radius:8px; margin-bottom:12px; text-align:center; font-weight:bold;">📦 مەوجوود لە مەخزەن: <span style="font-size:18px; color:${(invItem.qty !== undefined && invItem.qty <= itemLowLimit(invItem)) ? 'var(--danger)' : 'var(--success)'};">${invItem.qty !== undefined ? invItem.qty : '-'}</span> دانە</div>` : '';
 
     if(soldQty > 0 || retQty > 0) {
         let filterHtml = activeFilterName ? `<div style="background:rgba(243,156,18,0.05); padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid rgba(243,156,18,0.3);"><h4 style="margin:0 0 5px 0; color:var(--warning);">📅 ئامار لە کاتی دیاریکراودا (<span dir="ltr">${activeFilterName}</span>):</h4><div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:5px;"><span>سافی فرۆشراو: <b style="color:var(--success);">${fNetQty}</b> دانە</span><span>(فرۆشراو: ${fSoldQty} / گەڕاوە: ${fRetQty})</span></div><div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:5px;"><span>سافی داهات: <b style="color:var(--success);">${fNetRev.toLocaleString()}</b> دینار</span><span>سافی قازانج: <b style="color:var(--primary);">${fNetProf.toLocaleString()}</b> دینار</span></div></div>` : `<div style="color:#999; font-size:13px; margin-bottom:15px;">کاتی دیاریکراو هەڵبژێرە بۆ بینینی ئامارەکەی</div>`;
@@ -1791,7 +1797,12 @@ function toggleReturnMode() {
         'card-stats':    '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
         'card-expenses': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
         'card-debts':    '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
-        'card-backup':   '<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
+        'card-backup':   '<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+        'card-stock':    '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16v-3"/><path d="M12 16V8"/><path d="M17 16v-6"/>',
+        'card-expiry':   '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+        'card-item-report': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M11 8v6"/>',
+        'card-insights': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        'card-debts-company': '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>'
     };
     document.querySelectorAll('.menu-card').forEach(card => {
         const iconBox = card.querySelector('.icon');
@@ -1845,7 +1856,7 @@ function toggleReturnMode() {
     const K_SHIFTS = 'khalkhalanShifts';
     const K_SESSION = 'khalkhalanSession';
     const OWNER_USER = 'admin';
-    const ADMIN_TABS = ['tab-inventory', 'tab-offers', 'tab-stats', 'tab-expenses', 'tab-debts', 'tab-backup', 'tab-cashiers'];
+    const ADMIN_TABS = ['tab-inventory', 'tab-offers', 'tab-stats', 'tab-expenses', 'tab-debts', 'tab-backup', 'tab-cashiers', 'tab-stock', 'tab-expiry', 'tab-item-report', 'tab-insights', 'tab-purchase', 'tab-stocktake', 'tab-prices', 'tab-customers', 'tab-activity'];
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1940,18 +1951,53 @@ function toggleReturnMode() {
     function buildUI() {
         const gate = document.createElement('div');
         gate.id = 'loginGate';
+        const ic = (p) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
         gate.innerHTML =
-            '<div class="gate-box">' +
-            '<div class="gate-logo">🔐</div>' +
-            '<h2>چوونەژوورەوە</h2>' +
-            '<p>بۆ دەستپێکردنی شیفت یوزەر و پاسۆردی خۆت بنووسە</p>' +
-            '<input type="text" id="gateUser" placeholder="یوزەر" autocomplete="off" autocapitalize="off">' +
-            '<input type="password" id="gatePass" placeholder="پاسۆرد" autocomplete="off">' +
-            '<button class="btn btn-save" id="gateBtn">چوونەژوورەوە</button>' +
+            '<div class="gate-shell">' +
+              '<aside class="gate-brand">' +
+                '<div class="gate-orb o1"></div><div class="gate-orb o2"></div><div class="gate-grid"></div>' +
+                '<div class="gate-brand-mid">' +
+                  '<img src="logo.svg" alt="" class="gate-hero-logo">' +
+                  '<span class="gate-kicker">سیستەمی کاشێری زیرەک</span>' +
+                  '<h1>جیهانی جگەرە و <br><em>ڤەیپی سیداد</em></h1>' +
+                  '<p>فرۆشتن، کۆگا، قەرز و ئامار — هەمووی لە یەک شوێندا، خێرا و ئاسان.</p>' +
+                  '<ul class="gate-feats">' +
+                    '<li>' + ic('<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>') + '<span>فرۆشتنی خێرا بە سکانەر</span></li>' +
+                    '<li>' + ic('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>') + '<span>کۆگا و ئاگادارکردنەوەی کەمی</span></li>' +
+                    '<li>' + ic('<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>') + '<span>ئامار و قازانجی ڕۆژانە</span></li>' +
+                  '</ul>' +
+                '</div>' +
+                '<div class="gate-brand-foot"><span id="gateClock">--:--</span><span id="gateDate"></span></div>' +
+              '</aside>' +
+              '<main class="gate-panel">' +
+                '<div class="gate-box">' +
+                  '<h2>چوونەژوورەوە</h2>' +
+                  '<p>بۆ دەستپێکردنی شیفت یوزەر و پاسۆردی خۆت بنووسە</p>' +
+                  '<label class="gate-field"><span class="gate-ico">' + ic('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') + '</span>' +
+                    '<input type="text" id="gateUser" placeholder="یوزەر" autocomplete="off" autocapitalize="off"></label>' +
+                  '<label class="gate-field"><span class="gate-ico">' + ic('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>') + '</span>' +
+                    '<input type="password" id="gatePass" placeholder="پاسۆرد" autocomplete="off">' +
+                    '<button type="button" class="gate-eye" id="gateEye" tabindex="-1" aria-label="پیشاندانی پاسۆرد">' + ic('<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>') + '</button></label>' +
+                  '<button class="btn btn-save gate-submit" id="gateBtn">چوونەژوورەوە <span aria-hidden="true">←</span></button>' +
+                  '<div class="gate-foot">دیزاین و دروستکردنی: شیروان شێرزاد</div>' +
+                '</div>' +
+              '</main>' +
             '</div>';
         document.body.appendChild(gate);
         $('gateBtn').onclick = doLogin;
         ['gateUser', 'gatePass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
+        $('gateEye').onclick = () => {
+            const p = $('gatePass');
+            p.type = p.type === 'password' ? 'text' : 'password';
+            $('gateEye').classList.toggle('on', p.type === 'text');
+        };
+        const tickGate = () => {
+            const n = new Date();
+            const c = $('gateClock'), d = $('gateDate');
+            if (c) c.textContent = n.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            if (d) d.textContent = n.toLocaleDateString('en-GB');
+        };
+        tickGate(); setInterval(tickGate, 15000);
 
         const sm = document.createElement('div');
         sm.className = 'modal';
@@ -2363,7 +2409,7 @@ function toggleReturnMode() {
 
     // پاشەکەوت و گەڕاندنەوە: یوزەر و شیفتەکانیش دەگرێتەوە
     window.exportData = function () {
-        const data = { receiptsCompare: localStorage.getItem('khalkhalanFull') || "[]", salesData: localStorage.getItem('khalkhalanSalesData') || "[]", debts: localStorage.getItem('khalkhalanDebts') || "{}", companyDebts: localStorage.getItem('khalkhalanCompanyDebts') || "{}", inventory: localStorage.getItem('khalkhalanInventory') || "{}", expenses: localStorage.getItem('khalkhalanExpenses') || "[]", adminPin: localStorage.getItem('khalkhalanAdminPin') || "0000", users: localStorage.getItem(K_USERS) || "[]", shifts: localStorage.getItem(K_SHIFTS) || "[]" };
+        const data = { receiptsCompare: localStorage.getItem('khalkhalanFull') || "[]", salesData: localStorage.getItem('khalkhalanSalesData') || "[]", debts: localStorage.getItem('khalkhalanDebts') || "{}", companyDebts: localStorage.getItem('khalkhalanCompanyDebts') || "{}", inventory: localStorage.getItem('khalkhalanInventory') || "{}", expenses: localStorage.getItem('khalkhalanExpenses') || "[]", adminPin: localStorage.getItem('khalkhalanAdminPin') || "0000", users: localStorage.getItem(K_USERS) || "[]", shifts: localStorage.getItem(K_SHIFTS) || "[]", expiry: localStorage.getItem('khalkhalanExpiry') || "[]", fx: JSON.stringify((typeof FX_KEYS !== 'undefined' ? FX_KEYS : []).reduce((o, k) => { const v = localStorage.getItem(k); if (v != null) o[k] = v; return o; }, {})) };
         const blob = new Blob([JSON.stringify(data)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `Sidad_Backup_${new Date().toISOString().split('T')[0]}.json`; link.click(); URL.revokeObjectURL(url);
     };
 
@@ -2384,6 +2430,8 @@ function toggleReturnMode() {
                         if (parsedData.adminPin) localStorage.setItem('khalkhalanAdminPin', parsedData.adminPin);
                         if (parsedData.users) localStorage.setItem(K_USERS, parsedData.users);
                         if (parsedData.shifts) localStorage.setItem(K_SHIFTS, parsedData.shifts);
+                        if (parsedData.expiry) localStorage.setItem('khalkhalanExpiry', parsedData.expiry);
+                        if (parsedData.fx) { try { const fx = JSON.parse(parsedData.fx); Object.keys(fx).forEach(k => localStorage.setItem(k, fx[k])); } catch (e) { } }
                         localStorage.removeItem(K_SESSION);
                         alert("داتاکان بە سەرکەوتوویی گەڕێندرانەوە!"); location.reload();
                     } else { alert("فایلەکە هەڵەیە!"); }
@@ -2429,7 +2477,9 @@ const syncKeys = [
     'khalkhalanInventory', 'khalkhalanSalesData', 'khalkhalanExpenses',
     'khalkhalanDebts', 'khalkhalanCompanyDebts', 'khalkhalanUsers', 
     'khalkhalanShifts', 'khalkhalanFull', 'khalkhalanDay', 
-    'khalkhalanAdminPin'
+    'khalkhalanAdminPin', 'khalkhalanExpiry',
+    'khalkhalanActivity', 'khalkhalanPriceHistory', 'khalkhalanPurchases',
+    'khalkhalanCustomers', 'khalkhalanStocktakes', 'khalkhalanSettings'
 ];
 
 // ٥. ناردنی ئۆتۆماتیکی داتا بۆ فایەربەیس (بەبێ تێکدانی خێرایی سیستەمەکە)
@@ -2472,6 +2522,7 @@ function refreshUI() {
     if(typeof renderDebtorsList === 'function') renderDebtorsList();
     if(typeof CSH !== 'undefined' && CSH.render) CSH.render();
     if(typeof checkLowStock === 'function') checkLowStock();
+    if(typeof renderExpiry === 'function') renderExpiry();
 }
 // فەنکشنی تایبەت بە گۆڕینی پاسۆردەکان لەلایەن خاوەنکارەوە
 function changeSystemPasswords() {
@@ -2487,3 +2538,402 @@ function changeSystemPasswords() {
     // پاککردنەوەی بۆکسەکە دوای سەیڤکردن
     document.getElementById('newAdminPinSettings').value = "";
 }
+
+/* ================================================================
+   ئێکسپایەر (بەرواری بەسەرچوون) + کردنەوەی قەرزی کۆمپانیا — زیادکراو
+   ================================================================ */
+const EXPIRY_SOON_DAYS = 30;
+
+function getExpiryList() { try { return JSON.parse(localStorage.getItem('khalkhalanExpiry')) || []; } catch (e) { return []; } }
+function saveExpiryList(list) { localStorage.setItem('khalkhalanExpiry', JSON.stringify(list)); renderExpiry(); }
+
+function expiryDaysLeft(dateStr) {
+    const p = String(dateStr || '').split('-').map(Number);
+    if (p.length < 3 || p.some(isNaN)) return Infinity;
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((d - t) / 86400000);
+}
+function expiryStatus(days) { return days < 0 ? 'expired' : (days <= EXPIRY_SOON_DAYS ? 'soon' : 'ok'); }
+function expiryLabel(days) {
+    if (days < 0) return '❌ ' + Math.abs(days) + ' ڕۆژە بەسەرچووە';
+    if (days === 0) return '❌ ئەمڕۆ بەسەردەچێت';
+    if (days <= EXPIRY_SOON_DAYS) return '⚠️ ' + days + ' ڕۆژی ماوە';
+    return '🟢 ' + days + ' ڕۆژی ماوە';
+}
+function expiryAlertCount() { return getExpiryList().filter(x => expiryDaysLeft(x.date) <= EXPIRY_SOON_DAYS).length; }
+
+function searchExpiryItem(inputElem) {
+    const raw = inputElem.value.trim();
+    const val = raw.toLowerCase();
+    const listDiv = document.getElementById('expItemList');
+    listDiv.innerHTML = '';
+    if (!val) { listDiv.style.display = 'none'; return; }
+    const inv = getInventory();
+    if (inv[raw]) document.getElementById('expItemName').value = inv[raw].name || '';
+    const matches = Object.keys(inv).filter(c =>
+        c.toLowerCase().includes(val) || (inv[c].name || '').toLowerCase().includes(val)
+    ).slice(0, 30);
+    if (!matches.length) { listDiv.style.display = 'none'; return; }
+    matches.forEach(code => {
+        const div = document.createElement('div');
+        div.innerHTML = `<span>${escHtml(inv[code].name)} - <span style="color:#888;">${escHtml(code)}</span></span>`;
+        div.onmousedown = () => {
+            inputElem.value = code;
+            document.getElementById('expItemName').value = inv[code].name || '';
+            listDiv.style.display = 'none';
+            document.getElementById('expItemDate').focus();
+        };
+        listDiv.appendChild(div);
+    });
+    listDiv.style.display = 'block';
+}
+
+function saveExpiryItem() {
+    const code = document.getElementById('expItemCode').value.trim();
+    const inv = getInventory();
+    let name = document.getElementById('expItemName').value.trim();
+    if (!name && code && inv[code]) name = inv[code].name;
+    if (!name) name = code;
+    const date = document.getElementById('expItemDate').value;
+    const qtyRaw = document.getElementById('expItemQty').value.trim();
+    const note = document.getElementById('expItemNote').value.trim();
+    if (!name) return alert('تکایە ناو یان کۆدی کاڵا بنووسە!');
+    if (!date) return alert('تکایە بەرواری بەسەرچوون دیاری بکە!');
+    const list = getExpiryList();
+    list.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        code: code, name: name, qty: qtyRaw === '' ? null : parseFloat(qtyRaw),
+        date: date, note: note, added: Date.now()
+    });
+    saveExpiryList(list);
+    ['expItemCode', 'expItemName', 'expItemDate', 'expItemQty', 'expItemNote'].forEach(id => { document.getElementById(id).value = ''; });
+    alert('بەرواری بەسەرچوون تۆمارکرا!');
+}
+
+function deleteExpiryItem(id) {
+    if (!confirm('دڵنیای لە سڕینەوەی ئەم تۆمارە؟ (بۆ نموونە کاڵاکە فرۆشراوە یان لابراوە)')) return;
+    saveExpiryList(getExpiryList().filter(x => x.id !== id));
+}
+
+function renderExpiry() {
+    const list = getExpiryList().map(x => Object.assign({}, x, { days: expiryDaysLeft(x.date) }));
+    let expired = 0, soon = 0;
+    list.forEach(x => { const s = expiryStatus(x.days); if (s === 'expired') expired++; else if (s === 'soon') soon++; });
+
+    const cb = document.getElementById('expiryCardBadge');
+    if (cb) {
+        const n = expired + soon;
+        cb.textContent = n;
+        cb.style.display = n ? 'flex' : 'none';
+        cb.classList.toggle('danger', expired > 0);
+    }
+    if (typeof checkLowStock === 'function') checkLowStock();
+
+    const sum = document.getElementById('expirySummary');
+    if (sum) sum.innerHTML =
+        `<span class="exp-chip">📦 کۆی تۆمار: <b>${list.length}</b></span>` +
+        `<span class="exp-chip red">❌ بەسەرچووە: <b>${expired}</b></span>` +
+        `<span class="exp-chip amber">⚠️ نزیکە (${EXPIRY_SOON_DAYS} ڕۆژ): <b>${soon}</b></span>`;
+
+    const tbody = document.getElementById('expiryTableBody');
+    if (!tbody) return;
+    const q = ((document.getElementById('expirySearch') || {}).value || '').trim().toLowerCase();
+    const f = (document.getElementById('expiryFilter') || {}).value || 'all';
+    const rows = list
+        .filter(x => !q || (x.name || '').toLowerCase().includes(q) || (x.code || '').toLowerCase().includes(q))
+        .filter(x => f === 'all' || expiryStatus(x.days) === f)
+        .sort((a, b) => a.days - b.days);
+
+    tbody.innerHTML = rows.map(x => {
+        const s = expiryStatus(x.days);
+        const color = s === 'expired' ? 'var(--danger)' : s === 'soon' ? 'var(--warning)' : 'var(--success)';
+        const bg = s === 'expired' ? 'background-color:rgba(239,68,68,.1);' : s === 'soon' ? 'background-color:rgba(245,158,11,.08);' : '';
+        const note = x.note ? `<div style="font-size:11px; opacity:.6; font-weight:normal;">${escHtml(x.note)}</div>` : '';
+        return `<tr style="${bg}"><td style="font-weight:bold;">${escHtml(x.name)}${note}</td>` +
+            `<td>${x.qty == null ? '-' : x.qty}</td>` +
+            `<td style="direction:ltr; font-weight:bold;">${escHtml(x.date)}</td>` +
+            `<td style="font-weight:bold; color:${color}; font-size:12px;">${expiryLabel(x.days)}</td>` +
+            `<td><button class="btn-delete-row" onclick="deleteExpiryItem('${escHtml(x.id)}')">🗑️</button></td></tr>`;
+    }).join('') || '<tr><td colspan="5" style="color:#999; padding:15px;">هیچ تۆمارێک نییە</td></tr>';
+}
+
+// زەنگەکە: کەمی مەخزەن + ئێکسپایەر پێکەوە
+(function hookExpiryIntoBell() {
+    const _check = checkLowStock;
+    window.checkLowStock = function () {
+        _check();
+        const badge = document.getElementById('lowStockBadge');
+        if (!badge) return;
+        const n = (parseInt(badge.innerText, 10) || 0) + expiryAlertCount();
+        badge.innerText = n;
+        badge.style.display = n > 0 ? 'inline-block' : 'none';
+    };
+    const _open = openLowStockModal;
+    window.openLowStockModal = function () {
+        _open();
+        const box = document.getElementById('expiryAlertBox');
+        if (!box) return;
+        const items = getExpiryList()
+            .map(x => Object.assign({}, x, { days: expiryDaysLeft(x.date) }))
+            .filter(x => x.days <= EXPIRY_SOON_DAYS)
+            .sort((a, b) => a.days - b.days);
+        if (!items.length) { box.innerHTML = ''; return; }
+        box.innerHTML =
+            '<h4 style="text-align:center; color:var(--warning); margin:16px 0 8px;">⏳ ئێکسپایەری نزیک و بەسەرچوو</h4>' +
+            '<div style="max-height:220px; overflow-y:auto; border:1px solid var(--border-color); border-radius:8px; padding:5px; background:var(--input-bg);">' +
+            '<table class="data-table" style="margin:0;"><thead><tr><th>ناوی کاڵا</th><th>دۆخ</th></tr></thead><tbody>' +
+            items.map(x => `<tr><td style="font-weight:bold;">${escHtml(x.name)}</td><td style="font-weight:bold; font-size:12px; color:${x.days < 0 ? 'var(--danger)' : 'var(--warning)'};">${expiryLabel(x.days)}</td></tr>`).join('') +
+            '</tbody></table></div>';
+    };
+})();
+
+// کارتی قەرزی کڕیار / کۆمپانیا ڕاستەوخۆ دۆخی خۆیان دەکەنەوە
+function openDebts(mode) {
+    switchTab('tab-debts');
+    const tab = document.getElementById('tab-debts');
+    if (!tab || !tab.classList.contains('active')) return;
+    const radio = document.getElementById(mode === 'company' ? 'modeCompany' : 'modeCustomer');
+    if (radio) radio.checked = true;
+    switchDebtMode(mode === 'company' ? 'company' : 'customer');
+}
+
+renderExpiry();
+
+/* ================================================================
+   ئاگادارکردنەوەی کاتی فرۆشتن: بڕی زیاتر لە مەخزەن + کاڵای بەسەرچوو
+   ================================================================ */
+function playAlertBeep() {
+    try {
+        if (!window._saleAudioCtx) window._saleAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = window._saleAudioCtx;
+        [0, 0.22].forEach(t => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'square'; o.frequency.value = 330;
+            g.gain.setValueAtTime(0.12, ctx.currentTime + t);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.18);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.2);
+        });
+    } catch (e) { }
+}
+
+// پەنجەرەی ئاگادارکردنەوەی سوور (kind: 'danger' یان 'warn')
+function showSaleAlert(kind, title, html) {
+    let m = document.getElementById('saleAlertModal');
+    if (!m) {
+        m = document.createElement('div');
+        m.id = 'saleAlertModal';
+        m.innerHTML = '<div class="sa-box"><div class="sa-icon"></div><h3 class="sa-title"></h3><div class="sa-body"></div><button type="button" class="btn sa-ok">باشە، تێگەیشتم</button></div>';
+        document.body.appendChild(m);
+        const close = () => { m.classList.remove('show'); if (m._restore) { try { m._restore.focus(); } catch (e) { } } };
+        m.querySelector('.sa-ok').onclick = close;
+        m.addEventListener('click', e => { if (e.target === m) close(); });
+        document.addEventListener('keydown', e => {
+            if (!m.classList.contains('show')) return;
+            if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+        }, true);
+    }
+    m.className = kind === 'warn' ? 'warn' : 'danger';
+    m.querySelector('.sa-icon').textContent = kind === 'warn' ? '⚠️' : '⛔';
+    m.querySelector('.sa-title').textContent = title;
+    m.querySelector('.sa-body').innerHTML = html;
+    m._restore = document.activeElement;
+    void m.offsetWidth;
+    m.classList.add('show');
+    playAlertBeep();
+    setTimeout(() => m.querySelector('.sa-ok').focus(), 30);
+}
+
+function salesRowInvKey(row, inv) {
+    const input = row.querySelector('.item-code-input');
+    if (!input || !input.getAttribute('data-item-name')) return null;
+    const v = input.value.trim();
+    if (!v) return null;
+    if (inv[v]) return v;
+    const lv = v.toLowerCase();
+    return Object.keys(inv).find(k => k.toLowerCase() === lv || (inv[k].packCode || '').toLowerCase() === lv) || null;
+}
+
+function expiredRecordsFor(code, name) {
+    return getExpiryList().filter(x => expiryDaysLeft(x.date) < 0 &&
+        ((x.code && x.code === code) || (!x.code && name && x.name === name)));
+}
+
+let _stockAlertTimer = null;
+const _stockAlerted = {};
+
+function checkSalesRows() {
+    const inv = getInventory();
+    const rows = Array.from(document.querySelectorAll('#itemsBodySales tr'));
+    const need = {}, info = [];
+    rows.forEach(row => {
+        const key = isReturnMode ? null : salesRowInvKey(row, inv);
+        const qtyStr = row.querySelector('.qty').value;
+        const qty = qtyStr === '' ? 1 : unformat(qtyStr);
+        const mult = parseFloat(row.getAttribute('data-multiplier')) || 1;
+        info.push({ row, key, base: qty * mult });
+        if (key) need[key] = (need[key] || 0) + qty * mult;
+    });
+
+    const over = [];
+    info.forEach(({ row, key }) => {
+        let msg = '';
+        row.classList.remove('row-stock-warn', 'row-expired');
+        if (key) {
+            const it = inv[key];
+            if (expiredRecordsFor(key, it.name).length) {
+                row.classList.add('row-expired');
+                msg = '⛔ ئەم کاڵایە بەسەرچووە (ئێکسپایەر)!';
+            } else if (it.qty !== undefined && need[key] > it.qty) {
+                row.classList.add('row-stock-warn');
+                msg = `⚠️ تەنها ${it.qty} عەدەد ماوە، تۆ ${need[key]} عەدەدت نووسیوە`;
+            }
+        }
+        let el = row.querySelector('.sale-row-msg');
+        if (msg) {
+            if (!el) { el = document.createElement('div'); el.className = 'sale-row-msg'; row.querySelector('.item-name-input').parentNode.appendChild(el); }
+            el.textContent = msg;
+        } else if (el) el.remove();
+    });
+
+    Object.keys(need).forEach(key => {
+        const it = inv[key];
+        if (it.qty !== undefined && need[key] > it.qty) {
+            if (_stockAlerted[key] !== need[key]) over.push({ key, name: it.name, have: it.qty, want: need[key] });
+        } else delete _stockAlerted[key];
+    });
+
+    clearTimeout(_stockAlertTimer);
+    if (over.length) {
+        _stockAlertTimer = setTimeout(() => {
+            over.forEach(o => { _stockAlerted[o.key] = o.want; });
+            showSaleAlert('warn', 'بڕی داواکراو لە مەخزەن زیاترە!',
+                over.map(o => `<div class="sa-line"><b>${escHtml(o.name)}</b><br>لە مەخزەندا تەنها <span class="sa-num">${o.have}</span> عەدەد ماوە، بەڵام تۆ <span class="sa-num">${o.want}</span> عەدەدت نووسیوە بۆ فرۆشتن.</div>`).join(''));
+        }, 700);
+    }
+}
+
+(function hookSalesAlerts() {
+    const _calc = calculateAllSales;
+    window.calculateAllSales = function () { _calc(); try { checkSalesRows(); } catch (e) { console.log(e); } };
+
+    const _preview = previewMatch;
+    window.previewMatch = function (inputElem, code, name, sellPrice, buyPrice, discount, tableType, isPack, multiplier) {
+        _preview.apply(this, arguments);
+        if (tableType !== 'sales' || isReturnMode) return;
+        const row = inputElem.closest('tr');
+        const inv = getInventory();
+        const key = salesRowInvKey(row, inv);
+        if (!key || row.getAttribute('data-exp-alerted') === key) return;
+        const recs = expiredRecordsFor(key, inv[key].name);
+        if (!recs.length) return;
+        row.setAttribute('data-exp-alerted', key);
+        showSaleAlert('danger', 'ئاگاداربە! ئەم کاڵایە بەسەرچووە',
+            `<div class="sa-line"><b>${escHtml(inv[key].name)}</b></div>` +
+            recs.map(r => `<div class="sa-line">بەرواری بەسەرچوون: <span class="sa-num" dir="ltr">${escHtml(r.date)}</span> — ${Math.abs(expiryDaysLeft(r.date))} ڕۆژە بەسەرچووە${r.qty != null ? ' (' + r.qty + ' عەدەد)' : ''}</div>`).join('') +
+            '<div class="sa-hint">نابێت ئەم کاڵایە بفرۆشرێت. ئەگەر بارە بەسەرچووەکەت لابردووە، لە تابی «ئێکسپایەر» تۆمارەکەی بسڕەوە.</div>');
+    };
+
+    const _sale = window.processSale;
+    window.processSale = function () {
+        if (!isSaleProcessed && !isReturnMode) {
+            const inv = getInventory();
+            const bad = [];
+            document.querySelectorAll('#itemsBodySales tr').forEach(row => {
+                const key = salesRowInvKey(row, inv);
+                if (key && expiredRecordsFor(key, inv[key].name).length && !bad.includes(inv[key].name)) bad.push(inv[key].name);
+            });
+            if (bad.length && !confirm('⛔ ئەم کاڵایانە بەسەرچوون (ئێکسپایەر):\n' + bad.join('\n') + '\n\nنابێت بفرۆشرێن! دڵنیای هەر دەتەوێت بیانفرۆشیت؟')) return;
+        }
+        _sale.apply(this, arguments);
+    };
+})();
+
+/* ================================================================
+   بەرواری بەسەرچوون لە کاتی داخڵکردنی کاڵا (یەک شوێن)
+   ================================================================ */
+function addExpiryRecord(code, name, qty, date, note) {
+    if (!date) return;
+    const list = getExpiryList();
+    list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), code: code || '', name: name || code, qty: (qty === undefined || qty === null || isNaN(qty)) ? null : qty, date: date, note: note || '', added: Date.now() });
+    saveExpiryList(list);
+}
+
+(function hookEntryExpiry() {
+    const _saveItem = saveInventoryItem;
+    window.saveInventoryItem = function () {
+        const dEl = document.getElementById('invExpiry');
+        const date = dEl ? dEl.value : '';
+        const code = document.getElementById('invCode').value.trim();
+        const name = document.getElementById('invName').value.trim();
+        const qv = document.getElementById('invQty').value.trim();
+        const before = Object.keys(getInventory());
+        _saveItem.apply(this, arguments);
+        const saved = document.getElementById('invName').value === '' && name !== '';
+        if (!saved || !date) return;
+        let finalCode = code;
+        if (!finalCode) finalCode = Object.keys(getInventory()).find(k => !before.includes(k)) || '';
+        addExpiryRecord(finalCode, name, qv === '' ? null : parseFloat(qv), date, 'ناساندنی کاڵا');
+        dEl.value = '';
+    };
+
+    const _saveQty = saveEmpInventoryQty;
+    window.saveEmpInventoryQty = function () {
+        const dEl = document.getElementById('empInvExpiry');
+        const date = dEl ? dEl.value : '';
+        const code = document.getElementById('empInvCode').value.trim();
+        const qv = document.getElementById('empInvQty').value.trim();
+        const inv = getInventory();
+        const name = inv[code] ? inv[code].name : '';
+        _saveQty.apply(this, arguments);
+        const saved = document.getElementById('empInvQty').value === '' && qv !== '';
+        if (!saved || !date) return;
+        addExpiryRecord(code, name, parseFloat(qv), date, 'هاتووی کۆگا');
+        dEl.value = '';
+    };
+})();
+
+/* ================================================================
+   سەرپەڕەی جوانی ناو تابەکان (هەمان ڕەنگ و ئایکۆنی کارتەکان)
+   ================================================================ */
+(function tabHeroes() {
+    function cardFor(tabId, mode) {
+        return Array.from(document.querySelectorAll('#mainDashboard .menu-card')).find(c => {
+            const o = c.getAttribute('onclick') || '';
+            if (tabId === 'tab-debts') return o.indexOf("openDebts('" + (mode || 'customer') + "')") !== -1;
+            return o.indexOf("'" + tabId + "'") !== -1;
+        });
+    }
+    window.setTabHero = function (tabId, mode) {
+        const tab = document.getElementById(tabId);
+        const card = cardFor(tabId, mode);
+        if (!tab || !card) return;
+        let hero = tab.querySelector(':scope > .tab-hero');
+        if (!hero) {
+            hero = document.createElement('div');
+            hero.className = 'tab-hero';
+            hero.innerHTML = '<div class="tab-hero-icon"></div><div class="tab-hero-text"><h2></h2><p></p></div>';
+            tab.insertBefore(hero, tab.firstChild);
+            const back = tab.querySelector(':scope > .back-home-btn');
+            if (back) { back.innerHTML = '<span>🏠</span> سەرەتا'; hero.appendChild(back); }
+        }
+        const c = getComputedStyle(card).getPropertyValue('--c').trim() || '#0f766e';
+        tab.style.setProperty('--c', c);
+        const icon = card.querySelector('.icon');
+        hero.querySelector('.tab-hero-icon').innerHTML = icon ? icon.innerHTML : '';
+        hero.querySelector('h2').textContent = (card.querySelector('h3') || {}).textContent || '';
+        hero.querySelector('p').textContent = (card.querySelector('.desc') || {}).textContent || '';
+    };
+    const _sw = window.switchTab;
+    window.switchTab = function (tabId) {
+        _sw.apply(this, arguments);
+        const t = document.getElementById(tabId);
+        if (t && t.classList.contains('active')) setTabHero(tabId);
+    };
+    const _mode = switchDebtMode;
+    window.switchDebtMode = function (mode) {
+        _mode.apply(this, arguments);
+        setTabHero('tab-debts', mode);
+    };
+})();
