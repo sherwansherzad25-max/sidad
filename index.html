@@ -46,6 +46,7 @@
     </div>
 
     <div id="mainDashboard" class="dashboard-grid">
+        <div class="dash-group-title">🛒 فرۆشتن و وەسڵ</div>
         <div class="menu-card card-sales" onclick="switchTab('tab-sales')">
             <div class="icon">🛒</div>
             <h3>فرۆشتن</h3>
@@ -56,6 +57,13 @@
             <h3>بەراوردی وەسڵ</h3>
             <div class="desc">حیسابکردنی وەسڵی کۆمپانیاکان</div>
         </div>
+        <div class="menu-card card-receipts" onclick="switchTab('tab-receipts')">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="m13.3 16.3 1.7 1.7"/></svg></div>
+            <h3>گەڕان لە وەسڵەکان</h3>
+            <div class="desc">دۆزینەوە، پرێنت و گەڕاندنەوە لەسەر وەسڵ</div>
+        </div>
+
+        <div class="dash-group-title">📦 کۆگا و کاڵا</div>
         <div class="menu-card card-add-inv" onclick="switchTab('tab-add-inventory')">
             <div class="icon">📥</div>
             <h3>هاتووی کۆگا</h3>
@@ -68,17 +76,62 @@
             <h3>بەڕێوەبردنی کۆگا</h3>
             <div class="desc">ناساندنی کاڵا و گۆڕینی نرخ</div>
         </div>
+        <div class="menu-card card-stock admin-only-card" onclick="switchTab('tab-stock')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon">📋</div>
+            <h3>دۆخی مەخزەن</h3>
+            <div class="desc">بڕی ماوەی هەموو کاڵاکان</div>
+        </div>
+        <div class="menu-card card-expiry admin-only-card" onclick="switchTab('tab-expiry')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <span class="card-count" id="expiryCardBadge"></span>
+            <div class="icon">⏳</div>
+            <h3>ئێکسپایەر</h3>
+            <div class="desc">بەرواری بەسەرچوونی کاڵاکان</div>
+        </div>
+        <div class="menu-card card-purchase admin-only-card" onclick="switchTab('tab-purchase')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+            <h3>وەسڵی کڕین</h3>
+            <div class="desc">هاتنی بار لە کۆمپانیا: کۆگا، ئێکسپایەر و قەرز پێکەوە</div>
+        </div>
+        <div class="menu-card card-stocktake admin-only-card" onclick="switchTab('tab-stocktake')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <h3>جەردکردنی مەخزەن</h3>
+            <div class="desc">ژماردنی ڕاستەقینەی کاڵاکان و دۆزینەوەی کەمی</div>
+        </div>
+        <div class="menu-card card-prices admin-only-card" onclick="switchTab('tab-prices')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <h3>نرخەکان</h3>
+            <div class="desc">گۆڕینی کۆمەڵ، نرخی دۆلار و مێژووی نرخ</div>
+        </div>
         <div class="menu-card card-offers admin-only-card" onclick="switchTab('tab-offers')">
             <div class="admin-badge">🔐 بەڕێوەبەر</div>
             <div class="icon">🏷️</div>
             <h3>ئۆفەرەکان</h3>
             <div class="desc">ڕێکخستنی داشکاندنەکان</div>
         </div>
+
+        <div class="dash-group-title admin-only-card">📊 داهات و ڕاپۆرت</div>
         <div class="menu-card card-stats admin-only-card" onclick="switchTab('tab-stats')">
             <div class="admin-badge">🔐 بەڕێوەبەر</div>
             <div class="icon">📊</div>
-            <h3>ئامار و قازانج</h3>
-            <div class="desc">شیکاری داهات و فرۆش</div>
+            <h3>داهات و قازانج</h3>
+            <div class="desc">فرۆشی ڕۆژ، مانگ، ساڵ و خێری سافی</div>
+        </div>
+        <div class="menu-card card-item-report admin-only-card" onclick="switchTab('tab-item-report')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon">🔍</div>
+            <h3>ڕاپۆرتی کاڵا</h3>
+            <div class="desc">فرۆش و قازانجی یەک کاڵا</div>
+        </div>
+        <div class="menu-card card-insights admin-only-card" onclick="switchTab('tab-insights')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon">⏱️</div>
+            <h3>شیکاری فرۆش</h3>
+            <div class="desc">کاڵا خەوتووەکان و قەرەباڵغترین کات</div>
         </div>
 
         <div class="menu-card card-expenses admin-only-card" onclick="switchTab('tab-expenses')">
@@ -87,11 +140,33 @@
             <h3>خەرجییەکان</h3>
             <div class="desc">تۆمارکردنی خەرجی ڕۆژانە</div>
         </div>
-        <div class="menu-card card-debts admin-only-card" onclick="switchTab('tab-debts')">
+
+        <div class="dash-group-title admin-only-card">👥 کڕیار و قەرز</div>
+        <div class="menu-card card-customers admin-only-card" onclick="switchTab('tab-customers')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+            <h3>کڕیار و خاڵ</h3>
+            <div class="desc">ژمارەی مۆبایل، خاڵ و کڕینی کڕیارەکان</div>
+        </div>
+        <div class="menu-card card-debts admin-only-card" onclick="openDebts('customer')">
             <div class="admin-badge">🔐 بەڕێوەبەر</div>
             <div class="icon">📒</div>
-            <h3>قەرزەکان</h3>
-            <div class="desc">قەرزی کڕیار و کۆمپانیاکان</div>
+            <h3>قەرزی کڕیار</h3>
+            <div class="desc">قەرز و پارەدانەوەی کڕیارەکان</div>
+        </div>
+        <div class="menu-card card-debts-company admin-only-card" onclick="openDebts('company')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon">🏢</div>
+            <h3>قەرزی کۆمپانیاکان</h3>
+            <div class="desc">قەرزی خۆم لە کۆمپانیاکان</div>
+        </div>
+
+        <div class="dash-group-title admin-only-card">⚙️ بەڕێوەبردن</div>
+        <div class="menu-card card-activity admin-only-card" onclick="switchTab('tab-activity')">
+            <div class="admin-badge">🔐 بەڕێوەبەر</div>
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <h3>تۆماری چالاکی</h3>
+            <div class="desc">کێ، کەی و چی گۆڕی</div>
         </div>
         <div class="menu-card card-backup admin-only-card" onclick="switchTab('tab-backup')">
             <div class="admin-badge">🔐 بەڕێوەبەر</div>
@@ -145,6 +220,38 @@
         <div class="discount-container" id="discountContainerSales">
             <span style="font-weight:bold; color:var(--warning);">خاترگرتن:</span>
             <input type="text" id="discountValueSales" class="format-num" placeholder="بڕ (دینار)" inputmode="decimal" oninput="calculateAllSales()">
+        </div>
+
+        <div class="pay-panel" id="payPanel">
+            <div class="pay-types">
+                <button type="button" class="pay-type active" data-pay="cash" onclick="FX.setPayType('cash')">💵 کاش</button>
+                <button type="button" class="pay-type" data-pay="card" onclick="FX.setPayType('card')">💳 کارت / FIB</button>
+                <button type="button" class="pay-type" data-pay="debt" onclick="FX.setPayType('debt')">📒 قەرز</button>
+            </div>
+            <div class="pay-row">
+                <div class="pay-field" style="position:relative;">
+                    <label>👤 کڕیار <span id="payCustReq">(ئارەزوومەندانە، بۆ خاڵ)</span></label>
+                    <input type="text" id="payCustomer" placeholder="ناو یان ژمارەی مۆبایل..." autocomplete="off" oninput="FX.custSearch(this)" onblur="setTimeout(()=>{document.getElementById('payCustList').style.display='none'}, 200)">
+                    <div id="payCustList" class="item-autocomplete-list" style="width:100%;"></div>
+                </div>
+                <div class="pay-field" id="payCashBox">
+                    <label>💵 پارەی وەرگیراو</label>
+                    <input type="text" id="payReceived" class="format-num" inputmode="decimal" placeholder="نموونە: 50,000" oninput="FX.updateChange()">
+                </div>
+                <div class="pay-field" id="payDueBox" style="display:none;">
+                    <label>📅 کاتی دانەوەی قەرز</label>
+                    <input type="date" id="payDueDate">
+                </div>
+            </div>
+            <div class="pay-quick" id="payQuick">
+                <button type="button" onclick="FX.quickCash('exact')">بڕی ڕێک</button>
+                <button type="button" onclick="FX.quickCash(5000)">5,000</button>
+                <button type="button" onclick="FX.quickCash(10000)">10,000</button>
+                <button type="button" onclick="FX.quickCash(25000)">25,000</button>
+                <button type="button" onclick="FX.quickCash(50000)">50,000</button>
+            </div>
+            <div class="pay-change" id="payChangeBox"></div>
+            <div class="pay-points" id="payPointsBox"></div>
         </div>
 
         <div class="action-btns">
@@ -298,9 +405,15 @@
                 <label>ناوی کاڵا (تەنها بۆ خوێندنەوە):</label>
                 <input type="text" id="empInvName" readonly placeholder="ناوی کاڵا خۆکارانە لێرە دەردەکەوێت..." style="background:var(--border-color); cursor:not-allowed; border-color:transparent;">
             </div>
-            <div class="debt-input-group" style="background:var(--container-bg); padding:10px; border-radius:8px; border:1px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-                <label style="color:var(--accent);">📦 بڕی هاتوو بۆ مەخزەن (عەدەد):</label>
-                <input type="number" id="empInvQty" placeholder="بۆ نموونە: 50" style="border-color:var(--accent);">
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:1; background:var(--container-bg); padding:10px; border-radius:8px; border:1px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <label style="color:var(--accent);">📦 بڕی هاتوو بۆ مەخزەن (عەدەد):</label>
+                    <input type="number" id="empInvQty" placeholder="بۆ نموونە: 50" style="border-color:var(--accent);">
+                </div>
+                <div class="debt-input-group" style="flex:1; background:var(--container-bg); padding:10px; border-radius:8px; border:1px solid var(--warning); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <label style="color:var(--warning);">⏳ بەرواری بەسەرچوون (ئارەزوومەندانە):</label>
+                    <input type="date" id="empInvExpiry" style="border-color:var(--warning);">
+                </div>
             </div>
 
             <button class="btn btn-save" onclick="saveEmpInventoryQty()">💾 خستنە سەر مەخزەن</button>
@@ -402,9 +515,29 @@
             </div>
             <!-- کۆتایی زیادکراو -->
 
-            <div class="debt-input-group" style="background:var(--container-bg); padding:10px; border-radius:8px; border:1px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-                <label style="color:var(--accent);">📦 دانانی بڕی سەرەتایی پاکەت (ئارەزوومەندانە):</label>
-                <input type="number" id="invQty" placeholder="بۆ نموونە: 50" style="border-color:var(--accent);">
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:1; background:var(--container-bg); padding:10px; border-radius:8px; border:1px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <label style="color:var(--accent);">📦 دانانی بڕی سەرەتایی پاکەت (ئارەزوومەندانە):</label>
+                    <input type="number" id="invQty" placeholder="بۆ نموونە: 50" style="border-color:var(--accent);">
+                </div>
+                <div class="debt-input-group" style="flex:1; background:var(--container-bg); padding:10px; border-radius:8px; border:1px solid var(--warning); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <label style="color:var(--warning);">⏳ بەرواری بەسەرچوون (ئارەزوومەندانە):</label>
+                    <input type="date" id="invExpiry" style="border-color:var(--warning);">
+                </div>
+            </div>
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:1;">
+                    <label>🔔 سنووری ئاگادارکردنەوەی کەمی (ئارەزوومەندانە):</label>
+                    <input type="number" id="invMinQty" min="0" inputmode="numeric" placeholder="بنەڕەت: 10">
+                </div>
+                <div class="debt-input-group" style="flex:1;">
+                    <label>💵 نرخی کڕین بە دۆلار:</label>
+                    <input type="text" id="invUsdBuy" inputmode="decimal" placeholder="ئارەزوومەندانە، نموونە: 12.5">
+                </div>
+                <div class="debt-input-group" style="flex:1;">
+                    <label>💵 نرخی فرۆشتن بە دۆلار:</label>
+                    <input type="text" id="invUsdSell" inputmode="decimal" placeholder="نرخی دینار خۆکار دەبێت">
+                </div>
             </div>
 
             <button class="btn btn-save" style="background-image: var(--grad-primary);" onclick="saveInventoryItem()">💾 تۆمارکردنی کاڵا / گۆڕینی نرخ</button>
@@ -500,6 +633,35 @@
 
         <div id="negativeProfitWarning"></div>
 
+        <div class="history-section">
+            <h3>📈 چارتی فرۆش</h3>
+            <div class="fx-seg-row">
+                <div class="fx-seg" id="chartRangeSeg">
+                    <button type="button" class="active" data-v="days" onclick="FX.setChart('range','days')">١٤ ڕۆژی ڕابردوو</button>
+                    <button type="button" data-v="months" onclick="FX.setChart('range','months')">١٢ مانگی ڕابردوو</button>
+                </div>
+                <div class="fx-seg" id="chartMetricSeg">
+                    <button type="button" class="active" data-v="rev" onclick="FX.setChart('metric','rev')">فرۆش</button>
+                    <button type="button" data-v="prof" onclick="FX.setChart('metric','prof')">قازانج</button>
+                </div>
+            </div>
+            <div id="salesChart" class="fx-chart"></div>
+        </div>
+
+        <div class="history-section">
+            <h3>📄 ڕاپۆرتی PDF</h3>
+            <p class="fx-hint">ماوەیەک هەڵبژێرە و ڕاپۆرتێکی تەواو دروست بکە. لە پەنجەرەی پرێنتدا «Save as PDF» هەڵبژێرە.</p>
+            <div class="date-filter-box">
+                <div><label>لە ڕێکەوتی:</label><input type="date" id="pdfFrom"></div>
+                <div><label>تا ڕێکەوتی:</label><input type="date" id="pdfTo"></div>
+            </div>
+            <div class="top-btns">
+                <button class="btn btn-add" onclick="FX.pdfPreset('today')">ئەمڕۆ</button>
+                <button class="btn btn-add" onclick="FX.pdfPreset('month')">ئەم مانگە</button>
+                <button class="btn btn-save" style="flex:2;" onclick="FX.makePdf()">📄 دروستکردنی ڕاپۆرت</button>
+            </div>
+        </div>
+
         <div class="history-section" style="margin-top: 0; margin-bottom: 20px; border-top: 3px solid var(--primary);">
             <h3 style="color: var(--primary);">📅 گەڕانی گشتی بازاڕ بەپێی کات</h3>
             <p style="font-size:12px; color:var(--text-color); text-align:center; opacity:0.8; margin-top:-10px;">ئاماری هەموو مارکێتەکە بەیەکەوە ببینە بۆ هەر ڕۆژ یان مانگێک</p>
@@ -522,7 +684,11 @@
                 <span style="color: #999;">تکایە کاتێک هەڵبژێرە لە سەرەوە بۆ بینینی ئامارەکان...</span>
             </div>
         </div>
+    </div>
 
+    <div id="tab-insights" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <h3 style="text-align: center; color: var(--accent); margin-top: 0;">⏱️ شیکاری فرۆش</h3>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
             <div style="flex:1; min-width:300px; background:var(--input-bg); border-radius:12px; padding:15px; border:1px solid var(--border-color);">
                 <h4 style="margin:0 0 15px 0; color:var(--danger); text-align:center;">⚠️ کاڵا خەوتووەکان (٣٠ ڕۆژی ڕابردوو) <span id="deadStockCount" style="background:var(--danger); color:white; padding:2px 8px; border-radius:10px; font-size:12px;">0</span></h4>
@@ -538,7 +704,10 @@
                 <div id="peakHourDisplay" style="font-size:15px; font-weight:bold; color:var(--primary); background:var(--container-bg); padding:15px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.05); line-height: 1.6;">هێشتا زانیاری نییە بۆ ئەمڕۆ</div>
             </div>
         </div>
+    </div>
 
+    <div id="tab-stock" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
         <div class="history-section" style="margin-top: 0; margin-bottom: 20px; border-top: 3px solid var(--accent);">
             <h3 style="color: var(--accent);">📦 دۆخی هەموو مەخزەن</h3>
             <p style="font-size:12px; color:var(--text-color); text-align:center; opacity:0.8; margin-top:-10px;">کەمترین بڕەکان لە سەرەوەن، بۆ ئەوەی پێش تەواو بوونیان بیانهێنیت</p>
@@ -561,6 +730,25 @@
             </div>
         </div>
 
+        <div class="history-section">
+            <h3>📝 لیستی داواکاری بۆ کۆمپانیا</h3>
+            <p class="fx-hint">ئەو کاڵایانەی گەیشتوونەتە سنووری کەمی خۆکارانە لێرە دەردەکەون. بڕەکان بگۆڕە و بە واتسئاپ بینێرە.</p>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th style="width:8%;">✔</th><th style="width:42%;">ناوی کاڵا</th><th style="width:20%;">ماوە</th><th style="width:30%;">بڕی داواکراو</th></tr></thead>
+                    <tbody id="orderListBody"></tbody>
+                </table>
+            </div>
+            <div class="top-btns" style="margin-top:12px;">
+                <input type="text" id="orderPhone" inputmode="tel" placeholder="ژمارەی واتسئاپی کۆمپانیا (ئارەزوومەندانە)" style="flex:1;">
+                <button class="btn btn-save" style="flex:1;" onclick="FX.sendOrderList()">📲 ناردن بە واتسئاپ</button>
+                <button class="btn btn-add" style="flex:none; padding:14px 18px;" onclick="FX.copyOrderList()">📋 کۆپی</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-item-report" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
         <div class="history-section" style="margin-top: 0; border-top: 3px solid var(--success);">
             <h3 style="color:var(--success);">🔍 گەڕانی تایبەت بۆ یەک کاڵا</h3>
             <div style="position: relative;">
@@ -582,6 +770,69 @@
 
             <div id="statResultArea" style="margin-top: 10px; text-align: center; padding: 15px; background: var(--input-bg); border-radius: 10px; border: 1px dashed var(--border-color);">
                 <span style="color: #999;">ئەنجامەکانی کاڵاکە لێرە دەردەکەون...</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-expiry" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form" style="border-top: 3px solid var(--warning);">
+            <h3 style="margin-top:0; text-align:center; color:var(--warning);">⏳ تۆمارکردنی بەرواری بەسەرچوون (ئێکسپایەر)</h3>
+            <p style="font-size:12px; color:var(--text-color); text-align:center; opacity:0.8;">کاتێک بارێکی نوێ دێت، بەرواری بەسەرچوونەکەی لێرە بنووسە. سیستەم پێش بەسەرچوون ئاگادارت دەکاتەوە.</p>
+            <div class="debt-input-group">
+                <label>کۆد یان ناوی کاڵا:</label>
+                <div class="input-with-btn" style="position:relative;">
+                    <input type="text" id="expItemCode" placeholder="سکان بکە یان ناو بنووسە..." oninput="searchExpiryItem(this)" onblur="setTimeout(()=>document.getElementById('expItemList').style.display='none', 200)" autocomplete="off">
+                    <button class="btn-camera" onclick="openScanner(this, 'expItemCode')">📷</button>
+                    <div id="expItemList" class="item-autocomplete-list"></div>
+                </div>
+            </div>
+            <div class="debt-input-group">
+                <label>ناوی کاڵا:</label>
+                <input type="text" id="expItemName" placeholder="خۆکارانە پڕ دەبێتەوە، یان خۆت بینووسە...">
+            </div>
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:1;">
+                    <label>بەرواری بەسەرچوون:</label>
+                    <input type="date" id="expItemDate">
+                </div>
+                <div class="debt-input-group" style="flex:1;">
+                    <label>عەدەد (ئارەزوومەندانە):</label>
+                    <input type="number" id="expItemQty" min="0" inputmode="numeric" placeholder="نموونە: 24">
+                </div>
+            </div>
+            <div class="debt-input-group">
+                <label>تێبینی (ئارەزوومەندانە):</label>
+                <input type="text" id="expItemNote" placeholder="نموونە: باری کۆمپانیای ...">
+            </div>
+            <button class="btn btn-save" onclick="saveExpiryItem()">💾 تۆمارکردنی ئێکسپایەر</button>
+        </div>
+
+        <div class="history-section">
+            <h3 style="color:var(--warning);">📅 لیستی بەرواری بەسەرچوونەکان</h3>
+            <div id="expirySummary" class="exp-summary"></div>
+            <div class="exp-filters">
+                <input type="text" id="expirySearch" class="search-box" style="margin-bottom:0;" placeholder="🔍 گەڕان بە ناو یان کۆد..." oninput="renderExpiry()" autocomplete="off">
+                <select id="expiryFilter" class="csh-select" onchange="renderExpiry()">
+                    <option value="all">هەمووی</option>
+                    <option value="expired">❌ بەسەرچووە</option>
+                    <option value="soon">⚠️ نزیکە (٣٠ ڕۆژ)</option>
+                    <option value="ok">🟢 باشە</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">ناوی کاڵا</th>
+                            <th style="width: 12%;">عەدەد</th>
+                            <th style="width: 20%;">بەسەرچوون</th>
+                            <th style="width: 25%;">ماوە</th>
+                            <th style="width: 13%;">🗑️</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expiryTableBody"></tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -662,6 +913,26 @@
             </div>
         </div>
         <div class="backup-card">
+            <div class="backup-icon">🧮</div>
+            <h3 style="margin-top: 0;">ڕێکخستنی قاسە، خاڵ و باکئەپ</h3>
+            <div class="top-btns" style="flex-wrap:wrap;">
+                <div class="debt-input-group" style="flex:1; min-width:160px;">
+                    <label>💵 پارەی سەرەتای قاسە (هەر شیفتێک)</label>
+                    <input type="text" id="setCashFloat" class="format-num" inputmode="decimal" placeholder="0">
+                </div>
+                <div class="debt-input-group" style="flex:1; min-width:160px;">
+                    <label>⭐ خاڵ بۆ هەر 1,000 دینار</label>
+                    <input type="number" id="setPointsPer" min="0" step="0.5" placeholder="1">
+                </div>
+                <div class="debt-input-group" style="flex:1; min-width:160px;">
+                    <label>🎁 بەهای هەر خاڵێک (دینار)</label>
+                    <input type="number" id="setPointValue" min="0" placeholder="50">
+                </div>
+            </div>
+            <button id="autoBackupBtn" class="btn btn-add" style="width:100%; margin-bottom:10px;" onclick="FX.toggleAutoBackup()">💾 باکئەپی خۆکاری ڕۆژانە: چالاک</button>
+            <button class="btn btn-save" onclick="FX.saveSettings()">💾 پاشەکەوتکردنی ڕێکخستنەکان</button>
+        </div>
+        <div class="backup-card">
             <div class="backup-icon">🖨️</div>
             <h3 style="margin-top: 0;">پرێنتی خۆکار</h3>
             <p style="font-size: 13px; color: var(--text-color); opacity:0.8;">کاتێک وەسڵ دەبڕیت، خۆکارانە پرێنت بکرێت؟ (تەنها بۆ ئەم ئامێرە)</p>
@@ -683,6 +954,245 @@
             </div>
         </div>
     </div>
+    <!-- ============ گەڕان لە وەسڵەکان ============ -->
+    <div id="tab-receipts" class="tab-content">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form">
+            <h3>🔍 گەڕان لە وەسڵەکانی فرۆشتن</h3>
+            <div class="date-filter-box">
+                <div><label>لە ڕێکەوتی:</label><input type="date" id="rcFrom" onchange="FX.renderReceipts()"></div>
+                <div><label>تا ڕێکەوتی:</label><input type="date" id="rcTo" onchange="FX.renderReceipts()"></div>
+                <div><label>جۆر:</label>
+                    <select id="rcType" class="csh-select" onchange="FX.renderReceipts()">
+                        <option value="all">هەمووی</option><option value="sale">🛒 فرۆشتن</option><option value="return">🔄 گەڕاوە</option>
+                    </select>
+                </div>
+                <div><label>پارەدان:</label>
+                    <select id="rcPay" class="csh-select" onchange="FX.renderReceipts()">
+                        <option value="all">هەمووی</option><option value="cash">💵 کاش</option><option value="card">💳 کارت</option><option value="debt">📒 قەرز</option>
+                    </select>
+                </div>
+            </div>
+            <input type="text" id="rcSearch" class="search-box" placeholder="🔍 ژمارەی وەسڵ، ناوی کاڵا، کاشێر یان کڕیار..." oninput="FX.renderReceipts()" autocomplete="off">
+            <div id="rcSummary" class="exp-summary"></div>
+        </div>
+        <div class="history-section">
+            <h3>🧾 ئەنجامەکان</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th style="width:14%;">ژمارە</th><th style="width:22%;">کات</th><th style="width:18%;">کاشێر / کڕیار</th><th style="width:14%;">پارەدان</th><th style="width:16%;">کۆ</th><th style="width:16%;">⚙️</th></tr></thead>
+                    <tbody id="rcBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ وەسڵی کڕین لە کۆمپانیا ============ -->
+    <div id="tab-purchase" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form">
+            <h3>🚚 وەسڵی کڕینی نوێ</h3>
+            <p class="fx-hint">بار کە هات، لێرە تۆماری بکە: عەدەد دەچێتە سەر مەخزەن، ئێکسپایەر تۆمار دەبێت، و ئەوەی نەتداوە دەچێتە سەر قەرزی کۆمپانیا.</p>
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:2;">
+                    <label>🏢 ناوی کۆمپانیا / مەندوب:</label>
+                    <input type="text" id="purCompany" list="purCompanyList" placeholder="ناوی کۆمپانیا..." autocomplete="off">
+                    <datalist id="purCompanyList"></datalist>
+                </div>
+                <div class="debt-input-group" style="flex:1;">
+                    <label>📅 ڕێکەوت:</label>
+                    <input type="date" id="purDate">
+                </div>
+            </div>
+            <div class="debt-input-group">
+                <label>➕ زیادکردنی کاڵا (سکان یان ناو):</label>
+                <div class="input-with-btn" style="position:relative;">
+                    <input type="text" id="purSearch" placeholder="سکان بکە یان ناو بنووسە، پاشان Enter..." oninput="FX.purSearch(this, event)" onkeydown="if(event.key==='Enter'){event.preventDefault(); FX.purAddTyped();}" onblur="setTimeout(()=>{document.getElementById('purItemList').style.display='none'}, 200)" autocomplete="off">
+                    <button class="btn-camera" onclick="openScanner(this, 'purSearch')">📷</button>
+                    <div id="purItemList" class="item-autocomplete-list"></div>
+                </div>
+            </div>
+        </div>
+        <div class="history-section">
+            <h3>📦 کاڵاکانی ناو وەسڵ</h3>
+            <div class="table-responsive">
+                <table class="data-table fx-edit-table">
+                    <thead><tr><th style="width:24%;">ناوی کاڵا</th><th style="width:11%;">عەدەد</th><th style="width:15%;">نرخی کڕین</th><th style="width:15%;">نرخی فرۆشتن</th><th style="width:17%;">ئێکسپایەر</th><th style="width:12%;">کۆ</th><th style="width:6%;">🗑️</th></tr></thead>
+                    <tbody id="purBody"></tbody>
+                </table>
+            </div>
+            <div class="fx-totals">
+                <div>کۆی وەسڵ: <b id="purTotal">0</b> دینار</div>
+                <div class="pay-field"><label>💵 پارەی دراو</label><input type="text" id="purPaid" class="format-num" inputmode="decimal" placeholder="0" oninput="FX.purCalc()"></div>
+                <div>ماوە (قەرز): <b id="purRemain" style="color:var(--danger);">0</b> دینار</div>
+            </div>
+            <input type="text" id="purNote" class="note-input" placeholder="تێبینی (ئارەزوومەندانە)...">
+            <button class="btn btn-save" onclick="FX.savePurchase()">💾 تۆمارکردنی وەسڵی کڕین</button>
+        </div>
+        <div class="history-section">
+            <h3>📚 وەسڵە کڕینە کۆنەکان</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>ڕێکەوت</th><th>کۆمپانیا</th><th>کۆ</th><th>دراو</th><th>قەرز</th><th>👁</th></tr></thead>
+                    <tbody id="purHistBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ جەردکردنی مەخزەن ============ -->
+    <div id="tab-stocktake" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form">
+            <h3>✅ جەردکردنی نوێ</h3>
+            <p class="fx-hint">کاڵاکان سکان بکە و ژمارەی ڕاستەقینەیان بنووسە. سیستەم جیاوازییەکان و بەهاکەیان پیشان دەدات.</p>
+            <div class="debt-input-group">
+                <div class="input-with-btn" style="position:relative;">
+                    <input type="text" id="stSearch" placeholder="سکان بکە یان ناو بنووسە، پاشان Enter..." oninput="FX.stSearch(this, event)" onkeydown="if(event.key==='Enter'){event.preventDefault(); FX.stAddTyped();}" onblur="setTimeout(()=>{document.getElementById('stItemList').style.display='none'}, 200)" autocomplete="off">
+                    <button class="btn-camera" onclick="openScanner(this, 'stSearch')">📷</button>
+                    <div id="stItemList" class="item-autocomplete-list"></div>
+                </div>
+            </div>
+            <button class="btn btn-add" style="width:100%;" onclick="FX.stAddAll()">➕ هەموو کاڵاکان زیاد بکە</button>
+        </div>
+        <div class="history-section">
+            <h3>📋 لیستی ژماردن</h3>
+            <div id="stSummary" class="exp-summary"></div>
+            <div class="table-responsive">
+                <table class="data-table fx-edit-table">
+                    <thead><tr><th style="width:32%;">ناوی کاڵا</th><th style="width:14%;">لە سیستەم</th><th style="width:18%;">ژمێردراو</th><th style="width:14%;">جیاوازی</th><th style="width:16%;">بەها</th><th style="width:6%;">🗑️</th></tr></thead>
+                    <tbody id="stBody"></tbody>
+                </table>
+            </div>
+            <div class="top-btns" style="margin-top:12px;">
+                <button class="btn btn-save" style="flex:2;" onclick="FX.stApply()">💾 پەسەندکردن و نوێکردنەوەی مەخزەن</button>
+                <button class="btn btn-clear" onclick="FX.stClear()">پاککردنەوە</button>
+            </div>
+        </div>
+        <div class="history-section">
+            <h3>📚 جەردە کۆنەکان</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>ڕێکەوت</th><th>کاڵا</th><th>کەم</th><th>زیاد</th><th>بەهای جیاوازی</th><th>👁</th></tr></thead>
+                    <tbody id="stHistBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ نرخەکان ============ -->
+    <div id="tab-prices" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form">
+            <h3>📈 گۆڕینی نرخی کۆمەڵ</h3>
+            <p class="fx-hint">ناوێک بنووسە (نموونە: میلانۆ) بۆ دیاریکردنی کاڵاکان، پاشان ڕێژە یان بڕ بنووسە.</p>
+            <div class="top-btns" style="flex-wrap:wrap;">
+                <div class="debt-input-group" style="flex:2; min-width:180px;"><label>کاڵاکان (ناو یان کۆد):</label><input type="text" id="bulkFilter" placeholder="بەتاڵ = هەموو کاڵاکان" oninput="FX.bulkPreview()"></div>
+                <div class="debt-input-group" style="flex:1; min-width:120px;"><label>جۆری گۆڕین:</label>
+                    <select id="bulkMode" class="csh-select" onchange="FX.bulkPreview()"><option value="pct">ڕێژە ٪</option><option value="amt">بڕ (دینار)</option></select></div>
+                <div class="debt-input-group" style="flex:1; min-width:120px;"><label>بڕ (+ یان −):</label><input type="number" id="bulkValue" placeholder="نموونە: 5" oninput="FX.bulkPreview()"></div>
+                <div class="debt-input-group" style="flex:1; min-width:120px;"><label>کامە نرخ:</label>
+                    <select id="bulkTarget" class="csh-select" onchange="FX.bulkPreview()"><option value="sell">فرۆشتن</option><option value="buy">کڕین</option><option value="both">هەردووکی</option></select></div>
+                <div class="debt-input-group" style="flex:1; min-width:120px;"><label>خڕکردنەوە:</label>
+                    <select id="bulkRound" class="csh-select" onchange="FX.bulkPreview()"><option value="0">نا</option><option value="50">50</option><option value="250" selected>250</option><option value="500">500</option><option value="1000">1,000</option></select></div>
+            </div>
+            <div class="table-responsive" style="max-height:340px; overflow-y:auto;">
+                <table class="data-table">
+                    <thead><tr><th style="width:8%;"><input type="checkbox" id="bulkAll" checked onchange="FX.bulkToggleAll(this.checked)"></th><th style="width:40%;">ناوی کاڵا</th><th style="width:26%;">نرخی ئێستا</th><th style="width:26%;">نرخی نوێ</th></tr></thead>
+                    <tbody id="bulkBody"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-save" style="margin-top:12px;" onclick="FX.bulkApply()">✅ جێبەجێکردنی نرخە نوێیەکان</button>
+        </div>
+
+        <div class="debt-form">
+            <h3>💵 کاڵا دۆلارییەکان</h3>
+            <p class="fx-hint">نرخی ئەم کاڵایانە بە دۆلار دانراوە. کاتێک نرخی دۆلار دەگۆڕیت، نرخی فرۆشتن بە دینار خۆکارانە نوێ دەبێتەوە.</p>
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:1;"><label>نرخی ١٠٠ دۆلار (دینار):</label><input type="text" id="usdRate" class="format-num" inputmode="decimal" placeholder="150,000"></div>
+                <div class="debt-input-group" style="flex:1;"><label>خڕکردنەوەی نرخی دینار:</label>
+                    <select id="usdRound" class="csh-select"><option value="0">نا</option><option value="250" selected>250</option><option value="500">500</option><option value="1000">1,000</option></select></div>
+            </div>
+            <button class="btn btn-save" onclick="FX.usdApplyRate()">🔄 پاشەکەوتکردن و نوێکردنەوەی نرخەکان</button>
+            <div class="table-responsive" style="margin-top:14px;">
+                <table class="data-table">
+                    <thead><tr><th>ناوی کاڵا</th><th>کڕین $</th><th>فرۆشتن $</th><th>فرۆشتن (دینار)</th><th>🗑️</th></tr></thead>
+                    <tbody id="usdBody"></tbody>
+                </table>
+            </div>
+            <p class="fx-hint" style="margin-top:10px;">بۆ زیادکردنی کاڵا بۆ ئەم لیستە، لە «بەڕێوەبردنی کۆگا» نرخی دۆلارەکەی بنووسە.</p>
+        </div>
+
+        <div class="debt-form">
+            <h3>🕘 مێژووی نرخ</h3>
+            <div class="input-with-btn" style="position:relative; margin-bottom:12px;">
+                <input type="text" id="phSearch" placeholder="ناو یان کۆدی کاڵا..." oninput="FX.phSearch(this, event)" onblur="setTimeout(()=>{document.getElementById('phItemList').style.display='none'}, 200)" autocomplete="off">
+                <button class="btn-camera" onclick="openScanner(this, 'phSearch')">📷</button>
+                <div id="phItemList" class="item-autocomplete-list"></div>
+            </div>
+            <div id="phResult"></div>
+        </div>
+    </div>
+
+    <!-- ============ کڕیار و خاڵ ============ -->
+    <div id="tab-customers" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form">
+            <h3>👤 زیادکردن / دەستکاریکردنی کڕیار</h3>
+            <div class="top-btns">
+                <div class="debt-input-group" style="flex:1;"><label>ناوی کڕیار:</label><input type="text" id="cuName" placeholder="ناو..."></div>
+                <div class="debt-input-group" style="flex:1;"><label>ژمارەی مۆبایل:</label><input type="text" id="cuPhone" inputmode="tel" placeholder="07xx xxx xxxx" dir="ltr"></div>
+            </div>
+            <button class="btn btn-save" onclick="FX.saveCustomer()">💾 پاشەکەوتکردن</button>
+            <div id="cuRules" class="fx-hint" style="margin-top:10px;"></div>
+        </div>
+        <div class="history-section">
+            <h3>⭐ لیستی کڕیارەکان</h3>
+            <input type="text" id="cuSearch" class="search-box" placeholder="🔍 گەڕان بە ناو یان ژمارە..." oninput="FX.renderCustomers()">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>ناو</th><th>مۆبایل</th><th>خاڵ</th><th>کۆی کڕین</th><th>سەردان</th><th>⚙️</th></tr></thead>
+                    <tbody id="cuBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="history-section">
+            <h3>⏰ قەرزە دواکەوتووەکان (بیرهێنانەوە)</h3>
+            <div id="overdueList"></div>
+        </div>
+    </div>
+
+    <!-- ============ تۆماری چالاکی ============ -->
+    <div id="tab-activity" class="tab-content admin-only">
+        <button class="back-home-btn" onclick="goHome()">🏠 گەڕانەوە بۆ سەرەتا</button>
+        <div class="debt-form">
+            <div class="date-filter-box">
+                <div><label>ڕێکەوت:</label><input type="date" id="acDate" onchange="FX.renderActivity()"></div>
+                <div><label>بەکارهێنەر:</label><select id="acUser" class="csh-select" onchange="FX.renderActivity()"></select></div>
+                <div><label>جۆر:</label>
+                    <select id="acType" class="csh-select" onchange="FX.renderActivity()">
+                        <option value="all">هەمووی</option>
+                        <option value="sale">🛒 فرۆشتن / گەڕاوە</option>
+                        <option value="stock">📦 کۆگا و عەدەد</option>
+                        <option value="price">💲 نرخ</option>
+                        <option value="money">💸 پارە، خەرجی و قەرز</option>
+                        <option value="delete">🗑️ سڕینەوە</option>
+                        <option value="session">🔐 چوونەژوورەوە و شیفت</option>
+                    </select>
+                </div>
+            </div>
+            <input type="text" id="acSearch" class="search-box" placeholder="🔍 گەڕان..." oninput="FX.renderActivity()">
+        </div>
+        <div class="history-section">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th style="width:20%;">کات</th><th style="width:16%;">بەکارهێنەر</th><th style="width:22%;">کار</th><th style="width:42%;">وردەکاری</th></tr></thead>
+                    <tbody id="acBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <div class="designer-name">دیزاین و دروستکردنی: شیروان شێرزاد</div>
 </div>
 
@@ -734,13 +1244,14 @@
 <div class="modal" id="lowStockModal">
     <div class="modal-content" style="max-width: 400px; padding: 20px;">
         <h3 style="text-align:center; margin-top:0; color:var(--danger);">⚠️ ئاگادارکردنەوەی کەمی مەخزەن</h3>
-        <p style="font-size: 13px; text-align:center; margin-bottom:15px; color:var(--text-color);">ئەم کاڵایانە خەریکە تەواو دەبن (١٠ دانە یان کەمتر ماون)</p>
+        <p style="font-size: 13px; text-align:center; margin-bottom:15px; color:var(--text-color);">ئەم کاڵایانە گەیشتوونەتە سنووری کەمی و خەریکە تەواو دەبن</p>
         <div style="max-height:300px; overflow-y:auto; border:1px solid var(--border-color); border-radius:8px; padding:5px; background:var(--input-bg);">
             <table class="data-table" style="margin:0;">
                 <thead><tr><th>ناوی کاڵا</th><th>بڕی ماوە</th></tr></thead>
                 <tbody id="lowStockTableBody"></tbody>
             </table>
         </div>
+        <div id="expiryAlertBox"></div>
         <button class="btn btn-close" style="width:100%; margin-top:15px;" onclick="closeLowStockModal()">داخستن</button>
     </div>
 </div>
@@ -761,5 +1272,6 @@
     </script>
 
     <script src="script.js"></script>
+    <script src="features.js"></script>
 </body>
 </html>
